@@ -1,4 +1,4 @@
-name: Build Infinite Books
+name: Build Infinite Books v2
 on:
   push:
     branches: [ main, master ]
@@ -15,11 +15,11 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '9.2.0'
-      - name: Unpack and build Infinite Books
+      - name: Unpack and build Infinite Books v2
         run: |
-          rm -rf unpacked_ib out
-          unzip -o infinite_books_1.21.11.zip -d unpacked_ib
-          DIR=$(dirname "$(find unpacked_ib -maxdepth 4 -name 'build.gradle' | head -n 1)")
+          rm -rf unpacked_ib2 out
+          unzip -o infinite_books_v2_1.21.11.zip -d unpacked_ib2
+          DIR=$(dirname "$(find unpacked_ib2 -maxdepth 4 -name 'build.gradle' | head -n 1)")
           echo "Building in: $DIR"
           cd "$DIR"
           gradle build --no-daemon
@@ -27,5 +27,5 @@ jobs:
           find build/libs -name '*.jar' ! -name '*-sources.jar' -exec cp {} "$GITHUB_WORKSPACE/out/" \;
       - uses: actions/upload-artifact@v4
         with:
-          name: infinite-books-1.21.11-jar
+          name: infinite-books-v2-1.21.11-jar
           path: out/*.jar
