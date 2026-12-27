@@ -1,4 +1,4 @@
-name: Build Danya 2010 Mod
+name: Build Mob Dismember v2
 on:
   push:
     branches: [ main, master ]
@@ -15,24 +15,17 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '9.2.0'
-      - name: Unpack, patch and build
+      - name: Unpack and build Mob Dismember v2
         run: |
-          if [ -z "$(find . -maxdepth 3 -name 'build.gradle')" ]; then
-            Z=$(find . -maxdepth 2 -name '*.zip' | head -n 1)
-            if [ -n "$Z" ]; then unzip -o "$Z" -d unpacked; fi
-          fi
-          DIR=$(dirname "$(find . -maxdepth 4 -name 'build.gradle' | head -n 1)")
+          rm -rf unpacked_md out
+          unzip -o mob_dismember_v2_1.21.11.zip -d unpacked_md
+          DIR=$(dirname "$(find unpacked_md -maxdepth 4 -name 'build.gradle' | head -n 1)")
           echo "Building in: $DIR"
-          sed -i 's/net.minecraft.client.render.entity.EntityRenderers/net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry/g' "$DIR/src/main/java/com/danya2010/client/Danya2010Client.java"
-          sed -i 's/EntityRenderers.register/EntityRendererRegistry.register/g' "$DIR/src/main/java/com/danya2010/client/Danya2010Client.java"
-          sed -i 's/List<DanyaBossEntity> bosses/List<? extends DanyaBossEntity> bosses/g' "$DIR/src/main/java/com/danya2010/Danya2010Mod.java"
-          sed -i 's/victim\.velocityModified = true;/victim.velocityDirty = true;/g' "$DIR/src/main/java/com/danya2010/entity/DanyaBossEntity.java"
-          sed -i 's/world.getPlayers(p -> p.squaredDistanceTo(targetX, spawnY, targetZ) <= 96.0 \* 96.0)/world.getPlayers()/g' "$DIR/src/main/java/com/danya2010/Danya2010Mod.java"
           cd "$DIR"
           gradle build --no-daemon
           mkdir -p "$GITHUB_WORKSPACE/out"
           find build/libs -name '*.jar' ! -name '*-sources.jar' -exec cp {} "$GITHUB_WORKSPACE/out/" \;
       - uses: actions/upload-artifact@v4
         with:
-          name: danya2010-1.21.11-jar
+          name: mob-dismember-v2-1.21.11-jar
           path: out/*.jar
