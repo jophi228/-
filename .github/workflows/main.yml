@@ -15,10 +15,19 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.14.2'
-      - run: gradle build --no-daemon
+      - name: Find or unpack project and build
+        run: |
+          if [ -z "$(find . -maxdepth 3 -name 'build.gradle')" ]; then
+            Z=$(find . -maxdepth 2 -name '*.zip' | head -n 1)
+            if [ -n "$Z" ]; then unzip -o "$Z" -d unpacked; fi
+          fi
+          DIR=$(dirname "$(find . -maxdepth 4 -name 'build.gradle' | head -n 1)")
+          echo "Building in: $DIR"
+          cd "$DIR"
+          gradle build --no-daemon
+          mkdir -p "$GITHUB_WORKSPACE/out"
+          find build/libs -name '*.jar' ! -name '*-sources.jar' -exec cp {} "$GITHUB_WORKSPACE/out/" \;
       - uses: actions/upload-artifact@v4
         with:
           name: danya2010-1.21.11-jar
-          path: |
-            build/libs/*.jar
-            !build/libs/*-sources.jar
+          path: out/*.jar
