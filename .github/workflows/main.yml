@@ -15,7 +15,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '9.2.0'
-      - name: Unpack, patch 3 lines and build
+      - name: Unpack, patch and build
         run: |
           if [ -z "$(find . -maxdepth 3 -name 'build.gradle')" ]; then
             Z=$(find . -maxdepth 2 -name '*.zip' | head -n 1)
@@ -27,6 +27,7 @@ jobs:
           sed -i 's/EntityRenderers.register/EntityRendererRegistry.register/g' "$DIR/src/main/java/com/danya2010/client/Danya2010Client.java"
           sed -i 's/List<DanyaBossEntity> bosses/List<? extends DanyaBossEntity> bosses/g' "$DIR/src/main/java/com/danya2010/Danya2010Mod.java"
           sed -i 's/victim\.velocityModified = true;/victim.velocityDirty = true;/g' "$DIR/src/main/java/com/danya2010/entity/DanyaBossEntity.java"
+          sed -i 's/world.getPlayers(p -> p.squaredDistanceTo(targetX, spawnY, targetZ) <= 96.0 \* 96.0)/world.getPlayers()/g' "$DIR/src/main/java/com/danya2010/Danya2010Mod.java"
           cd "$DIR"
           gradle build --no-daemon
           mkdir -p "$GITHUB_WORKSPACE/out"
